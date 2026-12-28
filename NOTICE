@@ -1,0 +1,17 @@
+Cadence
+Copyright (c) 2026 Feifan Wang
+Licensed under the MIT License. See LICENSE.
+
+Third-party data
+----------------
+
+minecraft/recipes-1.19.json is a name-based export of Minecraft 1.19 crafting
+recipes from minecraft-data:
+
+  https://github.com/PrismarineJS/minecraft-data
+
+minecraft-data is licensed under the MIT License. Its README states that some
+of the data was extracted from wiki.vg and minecraft.gamepedia.com.
+
+This repository does not distribute Minecraft, Fabric, Fabric mods, or the
+patched Voyager execution stack. Those components remain under their own terms.

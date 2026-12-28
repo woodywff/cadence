@@ -1,0 +1,46 @@
+# Copy to voyager.local.yaml and fill in values.
+#
+#   copy configs\voyager.local.yaml.example configs\voyager.local.yaml
+#
+# Keys are referenced by environment variable name (api_key_env) and read from the
+# environment or configs/.env (gitignored), e.g. a line `ALIYUN_API_KEY=sk-...`.
+# Any OpenAI-compatible API works; set base_url + the provider's real model ids.
+#   Aliyun Bailian: https://dashscope.aliyuncs.com/compatible-mode/v1
+#   DeepSeek:       https://api.deepseek.com   (no embeddings: configure `embedding` separately)
+
+mc_port: 25565  # port of the local dedicated server (scripts/mc_server.py)
+
+openai:
+  api_key_env: "ALIYUN_API_KEY"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  # Default for all agents; uncomment any line below to override that role.
+  model: "qwen4-max"
+  # action_model: "qwen4-max"
+  # curriculum_model: "qwen4-max"
+  # curriculum_qa_model: "qwen4-max"
+  # critic_model: "qwen4-max"
+  # skill_model: "qwen4-max"
+  # planner_model: "qwen4-max"   # Cadence in-game direction layer (chat, not Jev)
+  # coach_model: "qwen4-max"     # Cadence outer-loop Review/Rewrite (chat, not Jev)
+
+# Jev: the decision model that selects the next option from the playbook menu.
+# It returns an option name, never code. Endpoint is <base_url>/systemone.
+# api_key_env / base_url default to the `openai` section when left empty.
+jev:
+  model: "decision-model"
+  api_key_env: ""
+  base_url: ""
+
+# Embeddings for the skill library and curriculum QA cache (Chroma).
+# api_key_env / base_url default to the `openai` section when left empty.
+# Changing the model later needs a fresh ckpt dir (vector dimensions differ).
+embedding:
+  model: "text-embedding-v4"
+  api_key_env: ""
+  base_url: ""
+  # Max texts per request (Bailian accepts at most 10).
+  batch_size: 10
+
+smoke:
+  max_iterations: 5
+  server_port: 3000  # local port of Voyager's mineflayer bridge

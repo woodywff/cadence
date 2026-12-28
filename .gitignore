@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+configs/.env
+configs/voyager.local.yaml
+runs/
+minecraft/instances/
+minecraft/cache/
+minecraft/client/
+third_party/Voyager/

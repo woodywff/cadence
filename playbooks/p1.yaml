@@ -1,0 +1,196 @@
+# Seed book P1 -- starting point (H0) for the deep exam (tech_tree_v2).
+#
+# Starting book for exam/tech_tree_v2.yaml. The coach rewrites this book
+# between games. A candidate replaces the incumbent only when it finishes
+# cleanly and strictly beats an unchanged copy of the incumbent on the same
+# promotion seed.
+#
+# All four parts are evolvable: goal / notes / menu / planner.
+# done_when only affects skill admission and the coach's review signal; exam
+# gate scoring lives in exam/tech_tree_v2.yaml, out of the coach's reach.
+#
+# Accumulating options (raw_iron x3, iron_ingot x3, diamond x3) use min:1
+# done_when plus a hard "fewer than N" precondition: each step admits one
+# successful harvest, repeated selection accumulates. The coach may tighten.
+
+version: p1
+parent: p0
+created: 2026-11-30
+
+goal: |
+  Advance the tech tree as far as possible within the budget; the final target
+  is a diamond pickaxe. No externally assigned tasks; you set your own direction.
+
+notes:
+  - "Tech tree order: logs -> planks -> sticks + crafting table -> wooden pickaxe -> cobblestone -> stone pickaxe -> iron ore -> furnace + fuel -> iron ingot -> iron pickaxe -> deep mining -> diamond -> diamond pickaxe"
+  - In 1.19 mining iron ore drops raw_iron, not the iron_ore block; smelt raw_iron to get iron_ingot
+  - Mining stone drops cobblestone; mining coal ore drops coal
+  - A furnace needs 8 cobblestone; fuel can be coal, or charcoal made by smelting logs. One coal smelts 8 items
+  - Once a crafting table or furnace is placed on the ground it is gone from the inventory -- check nearby blocks to tell whether you have one
+  - Without a stone pickaxe you cannot mine iron ore; without a wooden pickaxe you cannot mine stone
+  - An iron pickaxe needs 3 iron ingots + 2 sticks; a diamond pickaxe needs 3 diamonds + 2 sticks
+  - In 1.19 diamond ore generates between Y=-64 and Y=15, most commonly around Y=-59; below Y=0 it appears as deepslate_diamond_ore
+  - Mining diamond ore requires an iron pickaxe or better; it drops diamond
+  - Dig down with a staircase, never straight down; below Y=0 watch for lava; deepslate underfoot means you are deep
+  - Strip mining: at diamond level dig a long horizontal tunnel and inspect the walls for ore
+
+planner:
+  model_role: planner
+  every_k_steps: 3
+  refresh_on:
+    - death
+    - two_consecutive_failures
+    - key_item_change
+  max_plan_chars: 200
+  prompt: |
+    You are playing Minecraft and set the direction for the next step.
+    You do not write code and do not pick the action directly.
+
+    Goal:
+    {goal}
+
+    Known facts:
+    {notes}
+
+    Current observation:
+    {observation}
+
+    Previous plan:
+    {last_plan}
+
+    Recent failures:
+    {recent_failures}
+
+    Available action names (focus must be one of them):
+    {menu_names}
+
+    Decide which direction is most worth pursuing now. Output JSON only:
+    {{"plan": "one sentence stating the current intent", "focus": "one available action name", "reason": "why"}}
+
+menu:
+  mine_log:
+    criteria: Choose only when the inventory has fewer than 3 logs and trees are visible nearby. With 3 or more logs already, do not choose this.
+    goal: Mine 3 logs (any wood type)
+    done_when:
+      item_any: {names: [oak_log, spruce_log, birch_log, jungle_log, acacia_log, dark_oak_log], min: 3}
+
+  craft_planks:
+    criteria: Choose only when the inventory has fewer than 4 planks and at least 1 log. 1 log yields 4 planks. With 4 or more planks, do not choose this.
+    goal: Craft planks from logs, at least 4
+    done_when:
+      item_any: {names: [oak_planks, spruce_planks, birch_planks, jungle_planks, acacia_planks, dark_oak_planks], min: 4}
+
+  craft_sticks:
+    criteria: Choose only when the inventory has fewer than 4 sticks and at least 2 planks. Every pickaxe needs 2 sticks. 2 planks yield 4 sticks. With 4 or more sticks, do not choose this.
+    goal: Craft 4 sticks
+    done_when:
+      item: {name: stick, min: 4}
+
+  craft_crafting_table:
+    criteria: Choose only when you have no crafting table in inventory and none placed nearby, and at least 4 planks. Crafting a pick requires a table. 4 planks yield 1 crafting table.
+    goal: Craft 1 crafting table; place it when needed
+    done_when:
+      any:
+        - item: {name: crafting_table, min: 1}
+        - block_nearby: {name: crafting_table}
+
+  craft_wooden_pickaxe:
+    criteria: Choose only when you have no wooden pickaxe, at least 3 planks and 2 sticks, and a crafting table nearby. 3 planks + 2 sticks. Needed to mine stone.
+    goal: Craft 1 wooden pickaxe
+    done_when:
+      item: {name: wooden_pickaxe, min: 1}
+
+  mine_stone:
+    criteria: Choose only when you have a wooden pickaxe and fewer than 11 cobblestone. Mining stone drops cobblestone. A stone pickaxe needs 3 and a furnace needs 8.
+    goal: Mine 3 cobblestone
+    done_when:
+      item: {name: cobblestone, min: 3}
+
+  craft_stone_pickaxe:
+    criteria: Choose only when you have no stone pickaxe, at least 3 cobblestone and 2 sticks, and a crafting table nearby. Needed to mine iron ore.
+    goal: Craft 1 stone pickaxe
+    done_when:
+      item: {name: stone_pickaxe, min: 1}
+
+  mine_coal:
+    criteria: Choose only when the inventory has no coal and coal ore is visible nearby. Smelting iron needs fuel; one coal smelts 8 items.
+    goal: Mine 1 coal
+    done_when:
+      item: {name: coal, min: 1}
+
+  find_iron_ore:
+    criteria: Choose only when you have a stone pickaxe or better, fewer than 3 raw_iron, and no iron ore visible nearby. Iron ore is underground; dig down or find a cave.
+    goal: Explore until iron ore is visible
+    done_when:
+      block_nearby: {name: iron_ore}
+
+  mine_iron_ore:
+    criteria: Choose only when iron ore is visible nearby, you have a stone pickaxe or better, and fewer than 3 raw_iron. In 1.19 it drops raw_iron. 3 raw_iron are needed for an iron pickaxe.
+    goal: Mine iron ore to get raw_iron (accumulate 3 total)
+    done_when:
+      item: {name: raw_iron, min: 1}
+
+  craft_furnace:
+    criteria: Choose only when you have no furnace in inventory and none placed nearby, and at least 8 cobblestone. Smelting iron requires a furnace.
+    goal: Craft 1 furnace; place it when needed
+    done_when:
+      any:
+        - item: {name: furnace, min: 1}
+        - block_nearby: {name: furnace}
+
+  smelt_iron:
+    criteria: Choose only when you have at least 1 raw_iron, a furnace (inventory or nearby), fuel (coal or charcoal), and fewer than 3 iron_ingot. 3 iron ingots are needed for an iron pickaxe.
+    goal: Smelt raw_iron into iron_ingot in a furnace, using coal or charcoal as fuel (accumulate 3 total)
+    done_when:
+      item: {name: iron_ingot, min: 1}
+
+  craft_iron_pickaxe:
+    criteria: Choose only when you have no iron pickaxe, at least 3 iron_ingot and 2 sticks, and a crafting table nearby. 3 iron ingots + 2 sticks. Needed to mine diamond ore.
+    goal: Craft 1 iron pickaxe
+    done_when:
+      item: {name: iron_pickaxe, min: 1}
+
+  descend_to_deep:
+    criteria: Choose only when you have an iron pickaxe, your current Y is above -50, and no diamond ore is visible nearby. Dig a staircase down (never straight down) toward Y=-55; watch for lava.
+    goal: Dig down safely to about Y=-55 (diamond level). Deepslate underfoot means you are deep enough to start strip mining.
+    # Weak proxy within the fixed predicate vocabulary (no position predicate):
+    # deepslate appears below Y~0, not only at diamond level. The criteria's
+    # Y precondition and the planner keep descent going; the coach may tighten.
+    done_when:
+      block_nearby: {name: deepslate}
+
+  find_diamond_ore:
+    criteria: Choose only when you have an iron pickaxe, your current Y is at or below -50, fewer than 3 diamond, and no diamond ore visible nearby. Strip-mine horizontally at diamond level.
+    goal: Dig a long horizontal tunnel at diamond level and inspect the walls until diamond ore is visible
+    done_when:
+      any:
+        - block_nearby: {name: diamond_ore}
+        - block_nearby: {name: deepslate_diamond_ore}
+
+  mine_diamond:
+    criteria: Choose only when diamond ore is visible nearby, you have an iron pickaxe or better, and fewer than 3 diamond. A stone or wooden pickaxe destroys the ore without dropping anything.
+    goal: Mine diamond ore with the iron pickaxe (accumulate 3 diamonds total)
+    done_when:
+      item: {name: diamond, min: 1}
+
+  craft_diamond_pickaxe:
+    criteria: Choose only when you have no diamond pickaxe, at least 3 diamond and 2 sticks, and a crafting table nearby. 3 diamonds + 2 sticks. This is the final gate.
+    goal: Craft 1 diamond pickaxe
+    done_when:
+      item: {name: diamond_pickaxe, min: 1}
+
+  explore:
+    criteria: Choose when no resource you currently need is nearby. Walk at least 40 blocks in one direction; common terrain (sand, dirt, gravel, stone, water) is NOT a resource and must not stop the walk. Stop early only for trees, ore blocks or animals, or after 60 blocks.
+    goal: Walk in one direction for at least 40 blocks (up to 60). Do not stop for sand, dirt, gravel, stone or water; stop early only when you see a tree, an ore block or an animal.
+    done_when:
+      moved: {min: 40}
+
+  other:
+    criteria: Fallback only. Choose this ONLY when every other option's preconditions are false. If any other option applies to the current inventory and surroundings, choose that option instead. Explain why in the next step.
+    goal: Decide for yourself the one small thing most worth doing now
+    # No programmable completion condition -> never scored success, never
+    # admitted as a skill; recorded for Review only.
+    done_when: null
+
+# v1 reserves this without implementing it (v2 ships it together with de-pause).
+reflex: {}

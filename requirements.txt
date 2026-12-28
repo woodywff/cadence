@@ -1,0 +1,3 @@
+# Cadence itself needs PyYAML. Install the patched Voyager fork's
+# requirements first; see README.md.
+pyyaml

@@ -1,0 +1,70 @@
+# Pinned Minecraft environment for the Voyager-compatible experiment bed.
+# Adding another version (e.g. 1.21) = add a new manifest; code stays the same.
+
+name: "1.19"
+minecraft_version: "1.19"
+
+java:
+  major: 17
+  # Adoptium mirror directory; the first archive matching the platform pattern is used.
+  mirror_dir: "https://mirrors.tuna.tsinghua.edu.cn/Adoptium/17/jdk/x64/{platform}/"
+  archive_patterns:
+    windows: "OpenJDK17U-jdk_x64_windows_hotspot_*.zip"
+    linux: "OpenJDK17U-jdk_x64_linux_hotspot_*.tar.gz"
+
+server:
+  url: "https://piston-data.mojang.com/v1/objects/e00c4052dac1d59a1188b2aa9d5a87113aaf1122/server.jar"
+  sha1: "e00c4052dac1d59a1188b2aa9d5a87113aaf1122"
+  fallback_urls:
+    - "https://bmclapi2.bangbang93.com/version/1.19/server"
+  memory: "2G"
+
+# Fabric server launcher (loader 0.14.18, installer 1.1.2). It downloads the
+# loader libraries on first start and then runs the vanilla server.jar.
+fabric:
+  file: "fabric-server-launch-1.19-0.14.18-1.1.2.jar"
+  url: "https://meta.fabricmc.net/v2/versions/loader/1.19/0.14.18/1.1.2/server/jar"
+  sha1: "e96dce4167ddab7841cc866ca83006a5345a69e5"
+
+# Server-side mods required by Voyager, copied into <instance>/mods/.
+# Entries without a url are built locally by the script named in `build`.
+mods:
+  - file: "fabric-api-0.58.0+1.19.jar"
+    url: "https://cdn.modrinth.com/data/P7dR8mSH/versions/0.58.0%2B1.19/fabric-api-0.58.0%2B1.19.jar"
+    sha1: "6d29acc99b293b2be7060df6d7c887812bd54e46"
+  - file: "completeconfig-2.0.0.jar"
+    url: "https://cdn.modrinth.com/data/GtqG8z1h/versions/2.0.0/completeconfig-2.0.0.jar"
+    sha1: "86bf93dfe498501a0e630b360b3666304265ea1c"
+  # Provides /pause, which Voyager's bridge toggles between LLM calls.
+  - file: "Multiplayer-Server-Pause-1.19-Fabric-1.1.0.jar"
+    url: "https://cdn.modrinth.com/data/RPXnAvtA/versions/mszmVKdc/Multiplayer-Server-Pause-1.19-Fabric-1.1.0.jar"
+    sha1: "d12713c55353b5eb89f777ed54c6462c40f57ae6"
+  # xieleo5 fork @be3c5f6: respawn near the death point instead of world spawn.
+  - file: "better-respawn-fabric-1.19-2.0.0.jar"
+    build: "scripts/build_better_respawn.py"
+    sha1: "f277e6536449e6e5e37ec776ffaa2232c851c2a3"
+
+# Extra files written into the instance (relative path -> content).
+files:
+  # Voyager's settings: respawn within ~32 blocks (+ chunk jitter) of the death point.
+  "config/better_respawn/better_respawn.properties": |
+    respawn_block_range=32
+    max_respawn_distance=32
+    min_respawn_distance=0
+
+server_properties:
+  server-ip: "127.0.0.1"
+  online-mode: "false"
+  enforce-secure-profile: "false"
+  spawn-protection: "0"
+  difficulty: "peaceful"
+  gamemode: "survival"
+  level-seed: "rsi-game-1"
+  max-players: "4"
+  view-distance: "8"
+  simulation-distance: "8"
+  motd: "rsi_game experiment server"
+
+# Offline-mode players granted op level 4 (Voyager drives the world via chat commands).
+ops:
+  - "bot"

@@ -1,0 +1,103 @@
+# Exam v2 -- human-fixed; the coach may not edit it.
+# Six gates: wooden pickaxe -> diamond pickaxe.
+#
+# Same rules as v1: both arms play freely; this file is only a ruler.
+# The scoring program checks the gates continuously and records first
+# achievement. Budget below is PROVISIONAL -- frozen after P1 calibration.
+#
+# Evaluation seeds are not listed here. The outer loop sees only the Play seed
+# and the Test seed.
+
+id: tech_tree_v2
+label: wooden pickaxe -> stone pickaxe -> iron ingot -> iron pickaxe -> diamond -> diamond pickaxe
+
+# Predicate vocabulary: identical to v1, human-fixed.
+predicates: [item, item_any, block_nearby, moved, has_event, all, any]
+
+# Six gates. Order is for reporting only; the agent need not follow it.
+# "diamond" (min 1) is a prospecting signal so the funnel has a middle point
+# between iron pickaxe and the final craft.
+gates:
+  - id: wooden_pickaxe
+    label: wooden pickaxe
+    when:
+      item: {name: wooden_pickaxe, min: 1}
+
+  - id: stone_pickaxe
+    label: stone pickaxe
+    when:
+      item: {name: stone_pickaxe, min: 1}
+
+  - id: iron_ingot
+    label: iron ingot
+    when:
+      item: {name: iron_ingot, min: 1}
+
+  - id: iron_pickaxe
+    label: iron pickaxe
+    when:
+      item: {name: iron_pickaxe, min: 1}
+
+  - id: diamond
+    label: diamond
+    when:
+      item: {name: diamond, min: 1}
+
+  - id: diamond_pickaxe
+    label: diamond pickaxe
+    when:
+      item: {name: diamond_pickaxe, min: 1}
+
+record:
+  first_achieved: true
+  snapshot_inventory: true
+
+# Budget frozen after the p1 calibration run:
+# Cadence p1 finished all 6 gates in 30 steps / 3836 s (15 steps of headroom);
+# deep-mining segment measured 204 s/step. 45 steps / 6300 s kept.
+# Wall is checked at macro-step boundaries, so a one-step overshoot past the
+# cap is normal.
+budget:
+  macro_steps: 45
+  wall_seconds: 6300
+  # Stagnation early-stop: end a game after 8 consecutive steps with no gate,
+  # no inventory change, and <8 blocks moved (bot stuck). Cuts failing games from
+  # the full 105-min wall cap to ~30-40 min. 0 disables.
+  stagnation_steps: 8
+  early_stop_on: []          # all-gates early stop is handled by the runner
+
+seeds:
+  # Carried over from v1 (probed 2026-11-25, runs/seed_probe_v1.json):
+  play: rsi-game-1           # forest spawn, nearest tree 2.1 blocks
+  test: [cadence-play-c]     # savanna spawn, nearest tree 21.2 blocks; held out from Play
+  # Paper eval seeds (5, probed separately) live in the campaign matrix, not here.
+
+environment:
+  difficulty: peaceful
+  time_of_day: 6000
+  daylight_cycle: false
+  keep_inventory: true
+  return_items: false
+  stuck_teleport: false
+  world_reset: template
+
+promote:
+  # Protocol v2 (2026-12-02, option A): relative admission. Strict all-gates
+  # admission (v1) caused permanent zero-promotion on this hard exam (p1 itself
+  # only reaches 4/6 on the test seed), stalling evolution. Now any cleanly
+  # finished candidate is eligible; promotion = beat the identical-copy control's
+  # score (more gates, or same gates faster). Anti-luck control preserved.
+  require_all_gates: false
+  max_per_round: 1
+  score: [gates_passed, neg_time_to_last_gate]
+  beat_incumbent: true
+  zero_promotion_ok: true
+
+control:
+  identical_copy_runs: 1
+
+knowledge:
+  recipes: mcdata
+  scope: relevant_only
+  inject_into: [planner, jev, action]
+  baseline_also: true
