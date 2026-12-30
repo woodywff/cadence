@@ -75,6 +75,12 @@ Single-game results are written to `runs/cadence_play/` or `runs/cadence_test/`.
 
 One outer-loop round plays the incumbent on the Play seed, lets the coach write candidates from the trace, and compares those candidates with an identical incumbent copy on the same Test seed. Only the best candidate that finishes without error and scores strictly higher is promoted. The score is the number of gates passed, then the time of the last recorded gate. A tie keeps the incumbent.
 
+### Reading a promotion decision
+
+After the one-round example, open `runs/outer/r1_decision.json`. Compare each entry in `candidates` with `control_score` and check `reason` if `promoted` is `null`. The `incumbent` in that file is the playbook that **started** the round. To see which playbook carries forward, read `incumbent` in `runs/outer/state.json`.
+
+The Test seed helps choose the playbook. To check whether the choice generalizes, compare the selected playbook and its predecessor on separate worlds, as in [Cadence, Section 2.3](https://arxiv.org/pdf/2612.46053#page=6). [Wang et al., Section 8.3](https://wkqdzkd.github.io/Awesome-Reliable-Self-Evolving-Agents/Diving_into_Reliable_Self-Evolving_Agents_A_Survey.pdf#page=55) discuss why that comparison needs fresh evidence.
+
 ## Not included
 
 The manuscript, experiment ledger, spectator client, Voyager comparison arm and experiment matrices are outside this repository.
